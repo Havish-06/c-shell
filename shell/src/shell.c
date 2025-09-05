@@ -3,6 +3,10 @@
 #include<string.h>
 #include<unistd.h>
 #include <stdbool.h>
+#include <dirent.h>
+#include <sys/types.h>
+#include <sys/wait.h>
+
 typedef enum {
     TOKEN_NAME, TOKEN_PIPE, TOKEN_AMP, TOKEN_SEMI,
     TOKEN_INPUT, TOKEN_OUTPUT, TOKEN_OUTPUT_APPEND, TOKEN_END
@@ -14,6 +18,7 @@ char val[100];
 token tokens[500];
 int token_count;
 int pos;
+
 const char* token_type_to_str(TokenType type) {
     switch (type) {
         case TOKEN_NAME:          return "NAME";
@@ -50,21 +55,38 @@ char* get_host(){
     }
 }
 char* get_path(char *cwd){
-char shell_home[1000];
-getcwd(shell_home, sizeof(shell_home));
-int len=strlen(shell_home);
-if(strncmp(shell_home,get_cwd(),len))
-{
-    char disp[1000];
-    disp[0]='~';
-    disp[1]='\0';
-    strcat(disp,get_cwd()+len);
-    return disp;
-}
-else{
-    return get_cwd();
+    char shell_home[1000];
+    getcwd(shell_home, sizeof(shell_home));
+    int len = strlen(shell_home);
+    if (strncmp(shell_home, cwd, len) != 0) {
+        char* disp = malloc(1000); // Allocate memory dynamically
+        disp[0] = '~';
+        disp[1] = '\0';
+        strcat(disp, cwd + len);
+        return disp;
+    } else {
+        return strdup(cwd); // Use strdup to return a dynamically allocated string
+    }
 }
 
+void execute(){
+    char *args[100];
+            int argc = 0;
+            for (int i = 0; i<strlen(token_count); i++) {
+                args[argc++] = tokens[i].val;
+            }
+            args[argc] = NULL;
+
+           int pid = fork();
+           if(pid ==0){
+            execvp(args[0],args);
+           }
+           else
+           {
+            int status;
+            waitpid(pid, &status, 0);
+           }
+           return;
 }
 void prompt()
 {
@@ -133,6 +155,7 @@ bool tokenize(char* buffer)
      add_token(TOKEN_END, "", 0);
      return true;
 }
+
 bool parse_atomize(){
     if(tokens[pos].type != TOKEN_NAME)return false;
     else{
@@ -188,21 +211,189 @@ i++;
 printf("\n");
 return;
 }
+void evaluate_hop(char* shellhome, char* prev_cwd) {
+    char curr_cwd[1000];
+    getcwd(curr_cwd, sizeof(curr_cwd));
+    if (token_count == 1) 
+    {
+        if (chdir(shellhome) == 0) 
+        {
+            strcpy(prev_cwd, curr_cwd);
+        }
+        return;
+    }
+    for (int i = 1; i < token_count-1; i++) 
+    {
+        if (strcmp(tokens[i].val, ".") == 0) 
+        {
+            continue;
+        }
+        else if (strcmp(tokens[i].val, "~") == 0) 
+        {
+            if (chdir(shellhome) == 0) {
+                strcpy(prev_cwd, curr_cwd);
+            }
+        }
+        else if (strcmp(tokens[i].val, "..") == 0) 
+        {
+            if (chdir("..") == 0) {
+                strcpy(prev_cwd, curr_cwd);
+            }
+        }
+        else if (strcmp(tokens[i].val, "-") == 0) 
+        {
+            if (strlen(prev_cwd) > 0) {
+                char temp[1000];
+                getcwd(temp, sizeof(temp));   
+                if (chdir(prev_cwd) == 0) {
+                    strcpy(prev_cwd, temp);   
+                }
+            }
+        }
+        else 
+        {
+            if (chdir(tokens[i].val) == 0) 
+            {
+                strcpy(prev_cwd, curr_cwd);
+            } else 
+            {
+                printf("No such directory!\n");
+            }
+        }
+
+       
+    }
+}
+void evaluate_reveal(char* shellhome, char* prev_cwd) {
+    char curr_cwd[1000];
+    char* real = NULL;
+
+    getcwd(curr_cwd, sizeof(curr_cwd));
+    int flag_a = 0;
+    int flag_l = 0;
+    int path = 0;
+    int dir = 0;
+
+    for (int i = 1; i < token_count - 1; i++) {
+        if (tokens[i].val[0] == '-') {
+            if (strchr(tokens[i].val, 'a')) flag_a = 1;
+            if (strchr(tokens[i].val, 'l')) flag_l = 1;
+        } else {
+            path++;
+            dir = i;
+            if (path >= 2) {
+                printf("reveal: Invalid Syntax!\n");
+                return;
+            }
+        }
+    }
+
+    if (path == 0) {
+        real = strdup(curr_cwd);
+    } else {
+        if (strcmp(tokens[dir].val, ".") == 0) {
+            real = strdup(curr_cwd);
+        } else if (strcmp(tokens[dir].val, "~") == 0) {
+            real = strdup(shellhome);
+        } else if (strcmp(tokens[dir].val, "..") == 0) {
+            real = malloc(strlen(curr_cwd) + 4);
+            strcpy(real, curr_cwd);
+            strcat(real, "/..");
+        } else if (tokens[dir].val[0] == '~') {
+            real = malloc(strlen(shellhome) + strlen(tokens[dir].val));
+            strcpy(real, shellhome);
+            strcat(real, tokens[dir].val + 1);
+        } else {
+            real = strdup(tokens[dir].val);
+        }
+    }
+
+    DIR* dir_ptr = opendir(real);
+    if (!dir_ptr) {
+        printf("No such directory!\n");
+        free(real);
+        return;
+    }
+
+    char* res[1000];
+    struct dirent* f;
+    int count = 0;
+
+    while ((f = readdir(dir_ptr))) {
+        if (flag_a == 0 && f->d_name[0] == '.') continue;
+        res[count] = strdup(f->d_name);
+        count++;
+    }
+
+    closedir(dir_ptr);
+
+    for (int i = 0; i < count; i++)
+    {
+        if (flag_l) {
+            printf("%s\n", res[i]);
+        } else {
+            printf("%s ", res[i]);
+        }
+        free(res[i]);
+    }
+
+    if (!flag_l) printf("\n");
+
+    free(real);
+}
+
 int main(){
+    char* shell_home= get_path(get_cwd());
+    char* prev_cwd= malloc(1000);
+    char* history[15];
+    int history_size=0;
+    int history_old;
     while(1){
         prompt();
         fflush(stdout);
         char* buffer=malloc(1000);
         scanf("%[^\n]", buffer);
-        if(!tokenize(buffer))printf("Invalid Syntax!\n");
-        print_tokens();
-        if(!parse_shellcmd())printf("Invalid Syntax!\n");
-        else printf("valid\n");
-        getchar();
-        prompt();
-        
-        fflush(stdout);
 
+        if(!tokenize(buffer)){
+            printf("Invalid Syntax!\n");
+            getchar();
+        fflush(stdout);
+            continue;}
+        if(!parse_shellcmd()){printf("Invalid Syntax!\n");
+        getchar();
+        fflush(stdout);
+        continue;}
+        else
+        {
+            if(history_size ==0)history_old=0;
+            if(history_size <15){
+                history[history_size]=strdup(buffer);
+                history_size++;            
+            }
+            else{
+                free(history[history_old]);
+                history[history_old]= strdup(buffer);
+                history_old = (history_old+1)%15;
+            }
+        }
+        
+        if(strcmp(tokens[0].val,"hop")==0)evaluate_hop(shell_home,prev_cwd);
+        else if(strcmp(tokens[0].val,"reveal")==0)evaluate_reveal(shell_home,prev_cwd);
+        
+        else if(strcmp(tokens[0].val,"log")==0)
+        {
+            if(tokens[1].val -'0' <15 && tokens[1].val -'0'>=0)
+            {
+                int l = tokens[1].val -'0';
+                tokenize(history[l]);
+              execute();  
+            }
+            else if(strcmp(tokens[1].val,"purge"))for(int i =0;i<15;i++)free(history[i]);
+            
+        }
+        else execute();
+        getchar();
+        fflush(stdout);
+}
     }
 
-}
