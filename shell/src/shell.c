@@ -6,6 +6,7 @@
 #include <dirent.h>
 #include <sys/types.h>
 #include <sys/wait.h>
+#include <fcntl.h> 
 
 typedef enum {
     TOKEN_NAME, TOKEN_PIPE, TOKEN_AMP, TOKEN_SEMI,
@@ -71,14 +72,67 @@ char* get_path(char *cwd){
 
 void execute(){
     char *args[100];
-            int argc = 0;
-            for (int i = 0; i<strlen(token_count); i++) {
-                args[argc++] = tokens[i].val;
+    char *infile = NULL;
+    char *outfile = NULL;
+    int append = 0;
+
+            int n_args = 0;
+            for (int i = 0; i<token_count-1 ; i++) {
+               if (tokens[i].type == TOKEN_NAME) 
+               {
+                    args[n_args++] = tokens[i].val;
+                }
+                if(tokens[i].type == TOKEN_INPUT)
+                {
+                    infile = strdup(tokens[++i].val);
+                }
+                else if (tokens[i].type == TOKEN_OUTPUT) 
+                {
+                    outfile = tokens[++i].val;
+                    append = 0;
+                } 
+                else if (tokens[i].type == TOKEN_OUTPUT_APPEND)
+                {
+                    outfile = tokens[++i].val;
+                    append = 1;
+                } 
             }
-            args[argc] = NULL;
+            args[n_args] = NULL;
 
            int pid = fork();
-           if(pid ==0){
+           if(pid ==0)
+           {
+            if(infile !=NULL)
+            {
+                int fd = open(infile, O_RDONLY);
+                if(fd<0)
+                {
+                    printf("File/directory  doesnt exist");
+                    return;
+                }
+                else
+                {
+                    dup2(fd,0);
+                    close(fd);
+                }
+
+            }
+            if (outfile) {
+            int fd;
+            if (append)
+                fd = open(outfile, O_WRONLY | O_CREAT | O_APPEND, 0644);
+            else
+                fd = open(outfile, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+
+            if (fd < 0) {
+                perror("some problem has occured");
+                return;
+            }
+            dup2(fd, STDOUT_FILENO);
+            close(fd);
+        }
+
+
             execvp(args[0],args);
            }
            else
