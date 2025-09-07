@@ -60,88 +60,114 @@ char* get_path(char *cwd){
     getcwd(shell_home, sizeof(shell_home));
     int len = strlen(shell_home);
     if (strncmp(shell_home, cwd, len) != 0) {
-        char* disp = malloc(1000); // Allocate memory dynamically
+        char* disp = malloc(1000); 
         disp[0] = '~';
         disp[1] = '\0';
         strcat(disp, cwd + len);
         return disp;
     } else {
-        return strdup(cwd); // Use strdup to return a dynamically allocated string
+        return strdup(cwd); 
     }
 }
 
-void execute(){
-    char *args[100];
-    char *infile = NULL;
-    char *outfile = NULL;
-    int append = 0;
+void execute() {
+    int cmd_divs[100][2];
+    cmd_divs[0][0] = 0;
+    int n_cmds = 0;
 
+    for (int i = 0; tokens[i].type != TOKEN_END; i++) {
+        if (tokens[i].type == TOKEN_PIPE) {
+            cmd_divs[n_cmds++][1] = i - 1;
+            cmd_divs[n_cmds][0] = i + 1;
+        }
+        if (tokens[i+1].type == TOKEN_END) {
+            cmd_divs[n_cmds][1] = i;
+            n_cmds++;
+            break;
+        }
+    }
+
+    int pipes[n_cmds - 1][2];
+    for (int i = 0; i < n_cmds - 1; i++) {
+        if (pipe(pipes[i]) < 0) {
+            printf("pipe failed");
+            return;
+        }
+    }
+
+    for (int a = 0; a < n_cmds; a++) {
+        int pid = fork();
+        if (pid == 0) {
+            char *args[100];
+            int output_redirected = 0;
+            int input_redirected = 0;
             int n_args = 0;
-            for (int i = 0; i<token_count-1 ; i++) {
-               if (tokens[i].type == TOKEN_NAME) 
-               {
+
+            for (int i = cmd_divs[a][0]; i <= cmd_divs[a][1]; i++) {
+                if (tokens[i].type == TOKEN_NAME) {
                     args[n_args++] = tokens[i].val;
                 }
-                if(tokens[i].type == TOKEN_INPUT)
-                {
-                    infile = strdup(tokens[++i].val);
+                else if (tokens[i].type == TOKEN_INPUT) {
+                    input_redirected = 1;
+                    int fd = open(tokens[++i].val, O_RDONLY);
+                    if (fd < 0) {
+                        printf("No such file or directory");
+                        return;
+                    }
+                    dup2(fd, STDIN_FILENO);
+                    close(fd);
                 }
-                else if (tokens[i].type == TOKEN_OUTPUT) 
-                {
-                    outfile = tokens[++i].val;
-                    append = 0;
-                } 
-                else if (tokens[i].type == TOKEN_OUTPUT_APPEND)
-                {
-                    outfile = tokens[++i].val;
-                    append = 1;
-                } 
+                else if (tokens[i].type == TOKEN_OUTPUT) {
+                    output_redirected = 1;
+                    int fd2 = open(tokens[++i].val, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+                    if (fd2 < 0) {
+                        printf("Cannot open file for writing");
+                        return;
+                    }
+                    dup2(fd2, STDOUT_FILENO);
+                    close(fd2);
+                }
+                else if (tokens[i].type == TOKEN_OUTPUT_APPEND) {
+                    output_redirected = 1;
+                    int fd2 = open(tokens[++i].val, O_WRONLY | O_CREAT | O_APPEND, 0644);
+                    if (fd2 < 0) {
+                        printf("Cannot open file for appending");
+                        return;
+                    }
+                    dup2(fd2, STDOUT_FILENO);
+                    close(fd2);
+                }
             }
             args[n_args] = NULL;
 
-           int pid = fork();
-           if(pid ==0)
-           {
-            if(infile !=NULL)
-            {
-                int fd = open(infile, O_RDONLY);
-                if(fd<0)
-                {
-                    printf("File/directory  doesnt exist");
-                    return;
-                }
-                else
-                {
-                    dup2(fd,0);
-                    close(fd);
-                }
-
+            if (a > 0 && !input_redirected) {
+                dup2(pipes[a-1][0], STDIN_FILENO);
             }
-            if (outfile) {
-            int fd;
-            if (append)
-                fd = open(outfile, O_WRONLY | O_CREAT | O_APPEND, 0644);
-            else
-                fd = open(outfile, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-
-            if (fd < 0) {
-                perror("some problem has occured");
-                return;
+            if (a < n_cmds - 1 && !output_redirected) {
+                dup2(pipes[a][1], STDOUT_FILENO);
             }
-            dup2(fd, STDOUT_FILENO);
-            close(fd);
+
+            for (int j = 0; j < n_cmds - 1; j++) {
+                close(pipes[j][0]);
+                close(pipes[j][1]);
+            }
+
+            execvp(args[0], args);
+            printf("execvp failed");
+            exit(1);
         }
+    }
+    for (int i = 0; i < n_cmds - 1; i++) {
+        close(pipes[i][0]);
+        close(pipes[i][1]);
+    }
 
-
-            execvp(args[0],args);
-           }
-           else
-           {
-            int status;
-            waitpid(pid, &status, 0);
-           }
-           return;
+    for (int i = 0; i < n_cmds; i++) {
+        int status;
+        wait(&status);
+    }
 }
+
 void prompt()
 {
 
