@@ -1,0 +1,6 @@
+total 60
+-rw-rw-r-- 1 havish-balaga havish-balaga     0 Sep  7 21:37 hello.txt
+drwxrwxr-x 2 havish-balaga havish-balaga  4096 Sep  4 15:21 l
+drwxrwxr-x 2 havish-balaga havish-balaga  4096 Sep  7 21:33 lol
+-rwxrwxr-x 1 havish-balaga havish-balaga 36176 Sep  7 21:35 shell
+-rw-rw-r-- 1 havish-balaga havish-balaga 13895 Sep  7 20:47 shell.c
