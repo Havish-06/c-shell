@@ -413,6 +413,22 @@ void execute(char* history[], char* shell_home, char* prev_cwd) {
             evaluate_activities();
             return;
         }
+        else if (strcmp(cmd, "ping") == 0) {
+            printf("yes\n");
+            printf("%d",token_count);
+            if (token_count != 4) {
+                printf("Invalid syntax!\n");
+                return;
+            }
+            int pid = atoi(tokens[1].val);
+            int sig = atoi(tokens[2].val) % 32;
+            if (kill(pid, sig) < 0) {
+                printf("No such process found\n");
+            } else {
+                printf("Sent signal %d to pid %d\n", sig, pid);
+            }
+            return;
+        }
         else if (strcmp(cmd,"log")==0) {
             if(tokens[1].val[0]>='0' && tokens[1].val[0]<='9') {
                 int l = tokens[1].val[0] - '0';
@@ -661,7 +677,7 @@ int main(){
                 history_old = (history_old+1)%15;
             }
         }
-        // print_tokens();
+        print_tokens();
         // printf("\n%d\n",token_count);
         execute_sequence(buffer,history,shell_home,prev_cwd);
         getchar();
