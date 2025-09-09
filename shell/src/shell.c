@@ -7,7 +7,7 @@
 #include <sys/types.h>
 #include <sys/wait.h>
 #include <fcntl.h> 
-
+#include<signal.h>
 typedef enum {
     TOKEN_NAME, TOKEN_PIPE, TOKEN_AMP, TOKEN_SEMI,
     TOKEN_INPUT, TOKEN_OUTPUT, TOKEN_OUTPUT_APPEND, TOKEN_END
@@ -19,15 +19,18 @@ char val[100];
 token tokens[500];
 int token_count;
 int pos;
-struct Job {
+ typedef struct Job {
     int job_id;
-    pid_t pid;
+    int pid;
     char command[1000];
-};
+    int active;
+}Job;
 
-struct Job jobs[100];
+Job jobs[100];
 int job_count = 0;
 int next_job_id = 1;
+int pgid = 0;
+int fg_pgid = -1;
 const char* token_type_to_str(TokenType type) {
     switch (type) {
         case TOKEN_NAME:          return "NAME";
@@ -87,6 +90,14 @@ printf("<%s:%s:%s> ",username,hostname,path);
 fflush(stdout);
 return;
 }
+void sigint_handler(int signo) {
+    if (fg_pgid != 0) {
+        printf("%d\n",fg_pgid);
+        kill(-fg_pgid, SIGINT);  // send SIGINT to the foreground process group
+    }
+    // do nothing else; shell keeps running
+}
+
 void add_token(TokenType type,char* arr,int len)
 {
 tokens[token_count].type = type;
@@ -155,7 +166,7 @@ bool parse_atomize(){
             continue;
         } else if (tt == TOKEN_INPUT) {
             pos++;
-            if (!tokens[pos++].type !=TOKEN_NAME) return false; 
+            if (tokens[pos++].type !=TOKEN_NAME) return false; 
             continue;
         } else if (tt == TOKEN_OUTPUT || tt == TOKEN_OUTPUT_APPEND) {
             pos++;
@@ -253,6 +264,7 @@ void evaluate_hop(char* shellhome, char* prev_cwd,int start,int end) {
     }
 }
 void evaluate_reveal(char* shellhome, char* prev_cwd,int start,int end) {
+
     char curr_cwd[1000];
     char* real = NULL;
 
@@ -330,50 +342,132 @@ void evaluate_reveal(char* shellhome, char* prev_cwd,int start,int end) {
 
     free(real);
 }
-void execute(char* history[], char* shell_home, char* prev_cwd) {
+void cleanup_jobs(int print_status) {
+    int status;
+    int i = 0;
+    while (i < job_count) {
+        if (jobs[i].active) {
+            int result = waitpid(jobs[i].pid, &status, WNOHANG | WUNTRACED);
+
+            if (result > 0) {
+                if (WIFEXITED(status) || WIFSIGNALED(status)) {
+                    if (print_status) {
+                        if (WIFEXITED(status)) {
+                            printf("%s with pid %d exited normally\n", jobs[i].command, jobs[i].pid);
+                        } else {
+                            printf("%s with pid %d exited abnormally\n", jobs[i].command, jobs[i].pid);
+                        }
+                    }
+
+                    for (int j = i; j < job_count - 1; j++) {
+                        jobs[j] = jobs[j + 1];
+                    }
+                    job_count--;   
+                    continue;      
+                }
+            }
+        }
+        i++;
+    }
+}
+
+void evaluate_activities()
+{
+    cleanup_jobs(0);
+    int check[100];
+    for (int i = 0; i < job_count; i++) {
+        if (jobs[i].active) {
+            check[i] = i;
+        }
+    }
+    for (int i = 0; i < job_count; i++) 
+    {
+        for (int j = i + 1; j < job_count; j++) {
+            if (strcmp(jobs[check[i]].command, jobs[check[j]].command) > 0) {
+                int tmp = check[i];
+                check[i] = check[j];
+                check[j] = tmp;
+            }
+        }
+    }
+
+    for (int i = 0; i < job_count; i++)
+    {
+        int st;
+        char *state = "Running";
+        if (waitpid(jobs[check[i]].pid, &st, WNOHANG | WUNTRACED) > 0 && WIFSTOPPED(st)) 
+        {
+            state = "Stopped";
+        }
+        printf("[%d] : %s - %s\n", jobs[check[i]].pid, jobs[check[i]].command, state);
+    }
+}
+void execute(char* history[], char* shell_home, char* prev_cwd, int flag) {
     int cmd_divs[100][2];
     cmd_divs[0][0] = 0;
     int n_cmds = 0;
-    for (int i = 0; tokens[i].type != TOKEN_END; i++) 
-    {
+
+    // Split tokens into pipeline commands
+    for (int i = 0; tokens[i].type != TOKEN_END; i++) {
         if (tokens[i].type == TOKEN_PIPE) {
             cmd_divs[n_cmds++][1] = i - 1;
             cmd_divs[n_cmds][0] = i + 1;
         }
-        if (tokens[i+1].type == TOKEN_END) {
+        if (tokens[i + 1].type == TOKEN_END) {
             cmd_divs[n_cmds][1] = i;
             n_cmds++;
             break;
         }
     }
 
-    //  CASE 1: Single command, check if it's a builtin ===  didnt handle log execute and log execute > 9 
+    // === Builtins (only if single command, no pipes) ===
     if (n_cmds == 1) {
-        char *cmd = strdup(tokens[cmd_divs[0][0]].val);
+        char *cmd = tokens[cmd_divs[0][0]].val;
 
-        if (strcmp(cmd,"hop")==0) {
-            evaluate_hop(shell_home, prev_cwd,cmd_divs[0][0],cmd_divs[0][1]);
+        if (strcmp(cmd, "hop") == 0) {
+            evaluate_hop(shell_home, prev_cwd, cmd_divs[0][0], cmd_divs[0][1]);
             return;
-        }
-        else if (strcmp(cmd,"reveal")==0) {
-            evaluate_reveal(shell_home, prev_cwd,cmd_divs[0][0],cmd_divs[0][1]);
+        } else if (strcmp(cmd, "reveal") == 0) {
+            evaluate_reveal(shell_home, prev_cwd, cmd_divs[0][0], cmd_divs[0][1]);
             return;
-        }
-        else if (strcmp(cmd,"log")==0) {
-            if(tokens[1].val[0]>='0' && tokens[1].val[0]<='9') {
+        } else if (strcmp(cmd, "log") == 0) {
+            if (tokens[1].val[0] >= '0' && tokens[1].val[0] <= '9') {
                 int l = tokens[1].val[0] - '0';
-                if(l < 15) {
+                if (l < 15) {
                     tokenize(history[l]);
-                    execute(history, shell_home, prev_cwd);
+                    execute(history, shell_home, prev_cwd, 1);
                 }
-            } else if(strcmp(tokens[1].val,"purge")==0) {
-                for(int i=0; i<15; i++) free(history[i]);
+            } else if (strcmp(tokens[1].val, "purge") == 0) {
+                for (int i = 0; i < 15; i++) free(history[i]);
             }
             return;
-        }
+        } else if (strcmp(cmd, "activities") == 0) {
+            evaluate_activities();
+            return;
+        } else if (strcmp(cmd, "ping") == 0) { 
+            if (token_count != 3) 
+            { printf("Invalid syntax!\n");
+             return; } 
+             // Convert args 
+             int pid = atoi(tokens[1].val); int signal; // Check if signal_number is numeric 
+             int valid = 1; 
+             for (int i = 0; tokens[2].val[i] != '\0'; i++)
+              { if (tokens[2].val[i] < '0' || tokens[2].val[i] > '9') 
+              { valid = 0; break; } 
+              } 
+              if (!valid) 
+              { printf("Invalid syntax!\n");
+               return; } 
+               signal = atoi(tokens[2].val);
+                int actual_sig = signal % 32;
+                 // Try sending signal
+                  if (kill(pid, actual_sig) < 0) 
+                  { printf("No such process found\n"); }
+                   else{ printf("Sent signal %d to process with pid %d\n", signal, pid); 
+                   } return; } 
     }
 
-    // === CASE 2: Pipeline (or non-builtin single command) ===
+    // === Case 2: External command(s) ===
     int pipes[n_cmds - 1][2];
     for (int i = 0; i < n_cmds - 1; i++) {
         if (pipe(pipes[i]) < 0) {
@@ -382,10 +476,21 @@ void execute(char* history[], char* shell_home, char* prev_cwd) {
         }
     }
 
+    pid_t pgid = 0;
+
     for (int a = 0; a < n_cmds; a++) {
-        int pid = fork();
+        pid_t pid = fork();
+        if (pid < 0) {
+            perror("fork failed");
+            return;
+        }
+
         if (pid == 0) {
-        
+            // Child process
+            if (pgid == 0) pgid = getpid();
+            setpgid(0, pgid);
+
+            // I/O redirection + args
             char *args[100];
             int n_args = 0;
             int input_redirected = 0, output_redirected = 0;
@@ -393,122 +498,76 @@ void execute(char* history[], char* shell_home, char* prev_cwd) {
             for (int i = cmd_divs[a][0]; i <= cmd_divs[a][1]; i++) {
                 if (tokens[i].type == TOKEN_NAME) {
                     args[n_args++] = tokens[i].val;
-                }
-                else if (tokens[i].type == TOKEN_INPUT) {
+                } else if (tokens[i].type == TOKEN_INPUT) {
                     input_redirected = 1;
                     int fd = open(tokens[++i].val, O_RDONLY);
-                    if (fd < 0) 
-                    { 
-                        printf("some error\n");
-                     _exit(1); 
-                     }
+                    if (fd < 0) { perror("open"); _exit(1); }
                     dup2(fd, STDIN_FILENO);
                     close(fd);
-                }
-                else if (tokens[i].type == TOKEN_OUTPUT) {
+                } else if (tokens[i].type == TOKEN_OUTPUT) {
                     output_redirected = 1;
-                    int fd2 = open(tokens[++i].val, O_WRONLY|O_CREAT|O_TRUNC, 0644);
-                    if (fd2 < 0) 
-                    { 
-                        printf("some error\n");
-                     return; 
-                     }
-                    dup2(fd2, STDOUT_FILENO);
-                    close(fd2);
-                }
-                else if (tokens[i].type == TOKEN_OUTPUT_APPEND) {
+                    int fd = open(tokens[++i].val, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+                    if (fd < 0) { perror("open"); _exit(1); }
+                    dup2(fd, STDOUT_FILENO);
+                    close(fd);
+                } else if (tokens[i].type == TOKEN_OUTPUT_APPEND) {
                     output_redirected = 1;
-                    int fd2 = open(tokens[++i].val, O_WRONLY|O_CREAT|O_APPEND, 0644);
-                    if (fd2 < 0) 
-                    { 
-                        printf("some error\n");
-                     return; 
-                     }
-                    dup2(fd2, STDOUT_FILENO);
-                    close(fd2);
+                    int fd = open(tokens[++i].val, O_WRONLY | O_CREAT | O_APPEND, 0644);
+                    if (fd < 0) { perror("open"); _exit(1); }
+                    dup2(fd, STDOUT_FILENO);
+                    close(fd);
                 }
             }
             args[n_args] = NULL;
 
-            // Pipes
-            if (a > 0 && !input_redirected) dup2(pipes[a-1][0], STDIN_FILENO);
+            // Setup pipes
+            if (a > 0 && !input_redirected) dup2(pipes[a - 1][0], STDIN_FILENO);
             if (a < n_cmds - 1 && !output_redirected) dup2(pipes[a][1], STDOUT_FILENO);
 
-            // Close all pipes
             for (int j = 0; j < n_cmds - 1; j++) {
                 close(pipes[j][0]);
                 close(pipes[j][1]);
             }
 
-            // Builtins inside a pipeline
-            if (strcmp(args[0],"hop")==0) { evaluate_hop(shell_home, prev_cwd,cmd_divs[a][0],cmd_divs[a][1]); exit(0); }
-            else if (strcmp(args[0],"reveal")==0) { evaluate_reveal(shell_home, prev_cwd,cmd_divs[a][0],cmd_divs[a][1]); exit(0); }
-            // doubt here log part
-            else if (strcmp(args[0],"log")==0) 
-            { 
-                if(args[1]>='0' && args[1]<='9') 
-                {
-                int l = args[1] - '0';
-                if(l < 15) {
-                    tokenize(history[l]);
-                    execute(history, shell_home, prev_cwd);
-                }
-            } 
-            else if(strcmp(tokens[1].val,"purge")==0) 
-            {
-                for(int i=0; i<15; i++) free(history[i]);
-            }
-            _exit(0);
-             }
             execvp(args[0], args);
-            printf("Command not found!\n");
+            perror("execvp");
             _exit(1);
-
+        } else {
+            // Parent
+            if (pgid == 0) pgid = pid;
+            setpgid(pid, pgid);
         }
     }
 
-    // Parent: close all pipes
+    // Parent closes all pipes
     for (int i = 0; i < n_cmds - 1; i++) {
         close(pipes[i][0]);
         close(pipes[i][1]);
     }
 
-    // Wait for all children
-    for (int i = 0; i < n_cmds; i++) {
+    if (flag == 1) {
+        // Foreground: wait for completion
+        fg_pgid = pgid;
         int status;
-        wait(&status);
-    }
-}
-void check_background_jobs() {
-    int status;
-    pid_t pid;
-
-    while ((pid = waitpid(-1, &status, WNOHANG)) > 0) {
-        for (int i = 0; i < job_count; i++) {
-            if (jobs[i].pid == pid) {
-                if (WIFEXITED(status)) {
-                    printf("%s with pid %d exited normally\n", jobs[i].command, pid);
-                } else {
-                    printf("%s with pid %d exited abnormally\n", jobs[i].command, pid);
-                }
-                // compact jobs array
-                for (int j = i; j < job_count - 1; j++) {
-                    jobs[j] = jobs[j + 1];
-                }
-                job_count--;
-                break;
-            }
+        while (waitpid(-pgid, &status, WUNTRACED) > 0) {
+            if (WIFSTOPPED(status)) break; // handle Ctrl-Z later
         }
+        fg_pgid = 0; // reset foreground pgid
+    } else {
+        // Background: don't wait (already stored in jobs[] by caller)
     }
 }
+
 void execute_sequence(char *buffer, char* history[], char* shell_home, char* prev_cwd) {
     char cmds[100][1000];  
     int n = 0;             
     int j = 0;     
 
     // Split by ';'
-    for (int i = 0; buffer[i] != '\0'; i++) {
-        if (buffer[i] == ';') {
+    
+    for (int i = 0; buffer[i] != '\0'; i++)
+    {
+        if (buffer[i] == ';' || buffer[i] == '&') {
             cmds[n][j] = '\0';  
             n++;
             j = 0;              
@@ -516,10 +575,12 @@ void execute_sequence(char *buffer, char* history[], char* shell_home, char* pre
             cmds[n][j++] = buffer[i];
         }
     }
+
     cmds[n][j] = '\0';  
     n++;
 
-    for (int k = 0; k < n; k++) {
+    for (int k = 0; k < n; k++) 
+    {
         tokenize(cmds[k]);
 
         int is_background = 0;
@@ -541,7 +602,7 @@ void execute_sequence(char *buffer, char* history[], char* shell_home, char* pre
                 dup2(dev_null, STDIN_FILENO);
                 close(dev_null);
 
-                execute(history, shell_home, prev_cwd);
+                execute(history, shell_home, prev_cwd,0);
                 _exit(0);
             } 
             else if (pid > 0) {
@@ -563,7 +624,8 @@ void execute_sequence(char *buffer, char* history[], char* shell_home, char* pre
                 perror("fork failed");
             }
         } else {
-            execute(history, shell_home, prev_cwd);
+            execute(history, shell_home, prev_cwd,1);
+            pgid =0;
         }
     }
 }
@@ -575,12 +637,15 @@ int main(){
     char* history[15];
     int history_size=0;
     int history_old;
+    signal(SIGINT, sigint_handler);
     while(1){
         prompt();
         fflush(stdout);
         char* buffer=malloc(1000);
         scanf("%[^\n]", buffer);
-        check_background_jobs();
+        
+        // printf("%s\n",buffer);
+        cleanup_jobs(1);
         if(!tokenize(buffer)){
             printf("Invalid Syntax!\n");
             getchar();
