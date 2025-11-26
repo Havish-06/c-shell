@@ -1,0 +1,22 @@
+rm -rf obj shell.out
+mkdir -p obj
+gcc -g -Wall -Wextra -I. -c src/builtins.c -o obj/builtins.o
+src/builtins.c: In function 'evaluate_reveal':
+src/builtins.c:61:68: warning: implicit declaration of function 'asprintf'; did you mean 'vsprintf'? [-Wimplicit-function-declaration]
+   61 |         }       else if (strcmp(tokens[dir_idx].val, "..") == 0) { asprintf(&real, "%s/..", curr_cwd); }
+      |                                                                    ^~~~~~~~
+      |                                                                    vsprintf
+gcc -g -Wall -Wextra -I. -c src/execute.c -o obj/execute.o
+gcc -g -Wall -Wextra -I. -c src/jobs.c -o obj/jobs.o
+gcc -g -Wall -Wextra -I. -c src/main.c -o obj/main.o
+gcc -g -Wall -Wextra -I. -c src/parser.c -o obj/parser.o
+gcc -g -Wall -Wextra -I. -c src/utils.c -o obj/utils.o
+src/utils.c: In function 'handle_sigint':
+src/utils.c:27:24: warning: unused parameter 'sig' [-Wunused-parameter]
+   27 | void handle_sigint(int sig) {
+      |                    ~~~~^~~
+src/utils.c: In function 'handle_sigtstp':
+src/utils.c:34:25: warning: unused parameter 'sig' [-Wunused-parameter]
+   34 | void handle_sigtstp(int sig) {
+      |                     ~~~~^~~
+gcc -g -Wall -Wextra -I. -o shell.out obj/builtins.o obj/execute.o obj/jobs.o obj/main.o obj/parser.o obj/utils.o
