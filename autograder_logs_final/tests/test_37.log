@@ -1,0 +1,60 @@
+{
+    "testcase": {
+        "section": "A.3",
+        "description": "Tests a complex but valid command string with a mix of sequential, background, and pipe operators without spaces.",
+        "cmds": [
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "a;b&c|d",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [
+                    {
+                        "text": "Invalid Syntax!",
+                        "is_re": false,
+                        "negative_match": true
+                    }
+                ],
+                "ignore_output": true,
+                "cwd_after": null
+            }
+        ],
+        "timeout": 2.0,
+        "strict_prompt": false,
+        "requires_test_folder": false
+    },
+    "events": [
+        {
+            "time": "2025-11-30T05:23:04.746725+05:30",
+            "type": "output",
+            "details": "<Unknown@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T05:23:04.747188+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='a;b&c|d', sequential_outputs=[], nonsequential_outputs=[Line(text='Invalid Syntax!', is_re=False, negative_match=True)], ignore_output=True, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T05:23:04.799152+05:30",
+            "type": "output",
+            "details": "Command not found!"
+        },
+        {
+            "time": "2025-11-30T05:23:04.799573+05:30",
+            "type": "output",
+            "details": "Command not found!"
+        },
+        {
+            "time": "2025-11-30T05:23:04.799820+05:30",
+            "type": "output",
+            "details": "Command not found!"
+        },
+        {
+            "time": "2025-11-30T05:23:04.800099+05:30",
+            "type": "output",
+            "details": "<Unknown@osntesting:~> "
+        }
+    ],
+    "raw_log": "##### START RAW OUTPUT #####\n<Unknown@osntesting:~> a;b&c|d\nCommand not found!\r\nCommand not found!\r\nCommand not found!\r\n<Unknown@osntesting:~> ",
+    "py_log": "2025-11-30 05:23:03,503 - tester.557b628e-805b-4a44-ace1-d8dd62d6b6ac - INFO - Spawned child:\n    <pexpect.pty_spawn.spawn object at 0x7985180e32f0>\n    command: /usr/bin/docker\n    args: [b'/usr/bin/docker', b'run', b'--name', b'tester_fe9ff2d276aa403287a5413aa217cd6a', b'-i', b'-t', b'--rm', b'--init', b'-h', b'osntesting', b'-v', b'/tmp/tmpfjfkf_uu:/app', b'-w', b'/app', b'shell_tester:latest', b'/app/shell.out']\n    buffer (last 100 chars): ''\n    before (last 100 chars): ''\n    after: None\n    match: None\n    match_index: None\n    exitstatus: None\n    flag_eof: False\n    pid: 2621299\n    child_fd: 161\n    closed: False\n    timeout: 2.0\n    delimiter: <class 'pexpect.exceptions.EOF'>\n    logfile: <tester.FlexibleIO object at 0x798518642380>\n    logfile_read: None\n    logfile_send: None\n    maxread: 2000\n    ignorecase: False\n    searchwindowsize: None\n    delaybeforesend: 0.05\n    delayafterclose: 0.1\n    delayafterterminate: 0.1\n2025-11-30 05:23:04,746 - tester.557b628e-805b-4a44-ace1-d8dd62d6b6ac - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:23:04.746725+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<Unknown@osntesting:~> \"\n    }\n2025-11-30 05:23:04,747 - tester.557b628e-805b-4a44-ace1-d8dd62d6b6ac - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:23:04.747188+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='a;b&c|d', sequential_outputs=[], nonsequential_outputs=[Line(text='Invalid Syntax!', is_re=False, negative_match=True)], ignore_output=True, cwd_after=None)\"\n    }\n2025-11-30 05:23:04,799 - tester.557b628e-805b-4a44-ace1-d8dd62d6b6ac - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:23:04.799152+05:30\",\n        \"type\": \"output\",\n        \"details\": \"Command not found!\"\n    }\n2025-11-30 05:23:04,799 - tester.557b628e-805b-4a44-ace1-d8dd62d6b6ac - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:23:04.799573+05:30\",\n        \"type\": \"output\",\n        \"details\": \"Command not found!\"\n    }\n2025-11-30 05:23:04,799 - tester.557b628e-805b-4a44-ace1-d8dd62d6b6ac - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:23:04.799820+05:30\",\n        \"type\": \"output\",\n        \"details\": \"Command not found!\"\n    }\n2025-11-30 05:23:04,800 - tester.557b628e-805b-4a44-ace1-d8dd62d6b6ac - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:23:04.800099+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<Unknown@osntesting:~> \"\n    }\n2025-11-30 05:23:05,213 - tester.557b628e-805b-4a44-ace1-d8dd62d6b6ac - INFO - Finished running testcase. Child info at exit:\n    <pexpect.pty_spawn.spawn object at 0x7985180e32f0>\n    command: /usr/bin/docker\n    args: [b'/usr/bin/docker', b'run', b'--name', b'tester_fe9ff2d276aa403287a5413aa217cd6a', b'-i', b'-t', b'--rm', b'--init', b'-h', b'osntesting', b'-v', b'/tmp/tmpfjfkf_uu:/app', b'-w', b'/app', b'shell_tester:latest', b'/app/shell.out']\n    buffer (last 100 chars): ''\n    before (last 100 chars): ''\n    after: '<Unknown@osntesting:~> '\n    match: <re.Match object; span=(0, 23), match='<Unknown@osntesting:~> '>\n    match_index: 0\n    exitstatus: 129\n    flag_eof: False\n    pid: 2621299\n    child_fd: -1\n    closed: True\n    timeout: 2.0\n    delimiter: <class 'pexpect.exceptions.EOF'>\n    logfile: <tester.FlexibleIO object at 0x798518642380>\n    logfile_read: None\n    logfile_send: None\n    maxread: 2000\n    ignorecase: False\n    searchwindowsize: None\n    delaybeforesend: 0.05\n    delayafterclose: 0.1\n    delayafterterminate: 0.1\n2025-11-30 05:23:05,214 - tester.557b628e-805b-4a44-ace1-d8dd62d6b6ac - INFO - Cleaned up temp_dir: /tmp/tmpfjfkf_uu\n"
+}

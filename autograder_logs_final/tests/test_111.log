@@ -1,0 +1,179 @@
+{
+    "testcase": {
+        "section": "E.1",
+        "description": "Checks if activities correctly lists multiple running background processes in lexicographical order.",
+        "cmds": [
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "sleep 2 &",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [
+                    {
+                        "text": "\\\\[1\\\\] \\\\d+",
+                        "is_re": true,
+                        "negative_match": false
+                    }
+                ],
+                "ignore_output": false,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "cat > meow.txt &",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [
+                    {
+                        "text": "\\\\[2\\\\] \\\\d+",
+                        "is_re": true,
+                        "negative_match": false
+                    }
+                ],
+                "ignore_output": false,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": true,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "wc &",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [
+                    {
+                        "text": "\\\\[3\\\\] \\\\d+",
+                        "is_re": true,
+                        "negative_match": false
+                    }
+                ],
+                "ignore_output": false,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "activities",
+                "sequential_outputs": [
+                    {
+                        "text": "\\\\[\\\\d+\\\\] : (cat|cat\\\\s>\\\\smeow.txt) - Stopped",
+                        "is_re": true,
+                        "negative_match": false
+                    },
+                    {
+                        "text": "\\\\[\\\\d+\\\\] : (sleep|sleep\\\\s2) - Running",
+                        "is_re": true,
+                        "negative_match": false
+                    },
+                    {
+                        "text": "\\\\[\\\\d+\\\\] : wc - Stopped",
+                        "is_re": true,
+                        "negative_match": false
+                    }
+                ],
+                "nonsequential_outputs": [],
+                "ignore_output": false,
+                "cwd_after": null
+            }
+        ],
+        "timeout": 2.0,
+        "strict_prompt": false,
+        "requires_test_folder": false
+    },
+    "events": [
+        {
+            "time": "2025-11-30T15:11:27.577999+05:30",
+            "type": "output",
+            "details": "<Unknown@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T15:11:27.578269+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='sleep 2 &', sequential_outputs=[], nonsequential_outputs=[Line(text='\\\\\\\\[1\\\\\\\\] \\\\\\\\d+', is_re=True, negative_match=False)], ignore_output=False, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T15:11:27.631920+05:30",
+            "type": "output",
+            "details": "[1] 28"
+        },
+        {
+            "time": "2025-11-30T15:11:27.632291+05:30",
+            "type": "output",
+            "details": "<Unknown@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T15:11:27.632512+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='cat > meow.txt &', sequential_outputs=[], nonsequential_outputs=[Line(text='\\\\\\\\[2\\\\\\\\] \\\\\\\\d+', is_re=True, negative_match=False)], ignore_output=False, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T15:11:27.684432+05:30",
+            "type": "output",
+            "details": "[2] 29"
+        },
+        {
+            "time": "2025-11-30T15:11:27.685146+05:30",
+            "type": "output",
+            "details": "<Unknown@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T15:11:27.685389+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T15:11:27.736509+05:30",
+            "type": "output",
+            "details": "<Unknown@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T15:11:27.736784+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='wc &', sequential_outputs=[], nonsequential_outputs=[Line(text='\\\\\\\\[3\\\\\\\\] \\\\\\\\d+', is_re=True, negative_match=False)], ignore_output=False, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T15:11:27.788625+05:30",
+            "type": "output",
+            "details": "[3] 30"
+        },
+        {
+            "time": "2025-11-30T15:11:27.788780+05:30",
+            "type": "output",
+            "details": "<Unknown@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T15:11:27.788866+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='activities', sequential_outputs=[Line(text='\\\\\\\\[\\\\\\\\d+\\\\\\\\] : (cat|cat\\\\\\\\s>\\\\\\\\smeow.txt) - Stopped', is_re=True, negative_match=False), Line(text='\\\\\\\\[\\\\\\\\d+\\\\\\\\] : (sleep|sleep\\\\\\\\s2) - Running', is_re=True, negative_match=False), Line(text='\\\\\\\\[\\\\\\\\d+\\\\\\\\] : wc - Stopped', is_re=True, negative_match=False)], nonsequential_outputs=[], ignore_output=False, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T15:11:27.840916+05:30",
+            "type": "output",
+            "details": "[29] : cat > meow.txt - Running"
+        },
+        {
+            "time": "2025-11-30T15:11:27.841242+05:30",
+            "type": "output",
+            "details": "[28] : sleep 2 - Running"
+        },
+        {
+            "time": "2025-11-30T15:11:27.841388+05:30",
+            "type": "output",
+            "details": "[30] : wc - Running"
+        },
+        {
+            "time": "2025-11-30T15:11:27.841530+05:30",
+            "type": "output",
+            "details": "<Unknown@osntesting:~> "
+        }
+    ],
+    "raw_log": "##### START RAW OUTPUT #####\n<Unknown@osntesting:~> sleep 2 &\n[1] 28\r\n<Unknown@osntesting:~> cat > meow.txt &\n[2] 29\r\n<Unknown@osntesting:~> \n<Unknown@osntesting:~> wc &\n[3] 30\r\n<Unknown@osntesting:~> activities\n[29] : cat > meow.txt - Running\r\n[28] : sleep 2 - Running\r\n[30] : wc - Running\r\n<Unknown@osntesting:~> ",
+    "py_log": "2025-11-30 15:11:26,970 - tester.5d5aed85-465f-4dbd-a5a3-2fef3f0645ba - INFO - Spawned child:\n    <pexpect.pty_spawn.spawn object at 0x70b05454fe00>\n    command: /usr/bin/docker\n    args: [b'/usr/bin/docker', b'run', b'--name', b'tester_89f17b422eff436e8d826304035204b9', b'-i', b'-t', b'--rm', b'--init', b'-h', b'osntesting', b'-v', b'/tmp/tmpmhrycbv0:/app', b'-w', b'/app', b'shell_tester:latest', b'/app/shell.out']\n    buffer (last 100 chars): ''\n    before (last 100 chars): ''\n    after: None\n    match: None\n    match_index: None\n    exitstatus: None\n    flag_eof: False\n    pid: 1072604\n    child_fd: 110\n    closed: False\n    timeout: 2.0\n    delimiter: <class 'pexpect.exceptions.EOF'>\n    logfile: <tester.FlexibleIO object at 0x70b054555e40>\n    logfile_read: None\n    logfile_send: None\n    maxread: 2000\n    ignorecase: False\n    searchwindowsize: None\n    delaybeforesend: 0.05\n    delayafterclose: 0.1\n    delayafterterminate: 0.1\n2025-11-30 15:11:27,578 - tester.5d5aed85-465f-4dbd-a5a3-2fef3f0645ba - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T15:11:27.577999+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<Unknown@osntesting:~> \"\n    }\n2025-11-30 15:11:27,578 - tester.5d5aed85-465f-4dbd-a5a3-2fef3f0645ba - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T15:11:27.578269+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='sleep 2 &', sequential_outputs=[], nonsequential_outputs=[Line(text='\\\\\\\\\\\\\\\\[1\\\\\\\\\\\\\\\\] \\\\\\\\\\\\\\\\d+', is_re=True, negative_match=False)], ignore_output=False, cwd_after=None)\"\n    }\n2025-11-30 15:11:27,632 - tester.5d5aed85-465f-4dbd-a5a3-2fef3f0645ba - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T15:11:27.631920+05:30\",\n        \"type\": \"output\",\n        \"details\": \"[1] 28\"\n    }\n2025-11-30 15:11:27,632 - tester.5d5aed85-465f-4dbd-a5a3-2fef3f0645ba - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T15:11:27.632291+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<Unknown@osntesting:~> \"\n    }\n2025-11-30 15:11:27,632 - tester.5d5aed85-465f-4dbd-a5a3-2fef3f0645ba - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T15:11:27.632512+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='cat > meow.txt &', sequential_outputs=[], nonsequential_outputs=[Line(text='\\\\\\\\\\\\\\\\[2\\\\\\\\\\\\\\\\] \\\\\\\\\\\\\\\\d+', is_re=True, negative_match=False)], ignore_output=False, cwd_after=None)\"\n    }\n2025-11-30 15:11:27,684 - tester.5d5aed85-465f-4dbd-a5a3-2fef3f0645ba - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T15:11:27.684432+05:30\",\n        \"type\": \"output\",\n        \"details\": \"[2] 29\"\n    }\n2025-11-30 15:11:27,685 - tester.5d5aed85-465f-4dbd-a5a3-2fef3f0645ba - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T15:11:27.685146+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<Unknown@osntesting:~> \"\n    }\n2025-11-30 15:11:27,685 - tester.5d5aed85-465f-4dbd-a5a3-2fef3f0645ba - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T15:11:27.685389+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='', sequential_outputs=[], nonsequential_outputs=[], ignore_output=True, cwd_after=None)\"\n    }\n2025-11-30 15:11:27,736 - tester.5d5aed85-465f-4dbd-a5a3-2fef3f0645ba - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T15:11:27.736509+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<Unknown@osntesting:~> \"\n    }\n2025-11-30 15:11:27,736 - tester.5d5aed85-465f-4dbd-a5a3-2fef3f0645ba - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T15:11:27.736784+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='wc &', sequential_outputs=[], nonsequential_outputs=[Line(text='\\\\\\\\\\\\\\\\[3\\\\\\\\\\\\\\\\] \\\\\\\\\\\\\\\\d+', is_re=True, negative_match=False)], ignore_output=False, cwd_after=None)\"\n    }\n2025-11-30 15:11:27,788 - tester.5d5aed85-465f-4dbd-a5a3-2fef3f0645ba - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T15:11:27.788625+05:30\",\n        \"type\": \"output\",\n        \"details\": \"[3] 30\"\n    }\n2025-11-30 15:11:27,788 - tester.5d5aed85-465f-4dbd-a5a3-2fef3f0645ba - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T15:11:27.788780+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<Unknown@osntesting:~> \"\n    }\n2025-11-30 15:11:27,788 - tester.5d5aed85-465f-4dbd-a5a3-2fef3f0645ba - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T15:11:27.788866+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='activities', sequential_outputs=[Line(text='\\\\\\\\\\\\\\\\[\\\\\\\\\\\\\\\\d+\\\\\\\\\\\\\\\\] : (cat|cat\\\\\\\\\\\\\\\\s>\\\\\\\\\\\\\\\\smeow.txt) - Stopped', is_re=True, negative_match=False), Line(text='\\\\\\\\\\\\\\\\[\\\\\\\\\\\\\\\\d+\\\\\\\\\\\\\\\\] : (sleep|sleep\\\\\\\\\\\\\\\\s2) - Running', is_re=True, negative_match=False), Line(text='\\\\\\\\\\\\\\\\[\\\\\\\\\\\\\\\\d+\\\\\\\\\\\\\\\\] : wc - Stopped', is_re=True, negative_match=False)], nonsequential_outputs=[], ignore_output=False, cwd_after=None)\"\n    }\n2025-11-30 15:11:27,841 - tester.5d5aed85-465f-4dbd-a5a3-2fef3f0645ba - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T15:11:27.840916+05:30\",\n        \"type\": \"output\",\n        \"details\": \"[29] : cat > meow.txt - Running\"\n    }\n2025-11-30 15:11:27,841 - tester.5d5aed85-465f-4dbd-a5a3-2fef3f0645ba - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T15:11:27.841242+05:30\",\n        \"type\": \"output\",\n        \"details\": \"[28] : sleep 2 - Running\"\n    }\n2025-11-30 15:11:27,841 - tester.5d5aed85-465f-4dbd-a5a3-2fef3f0645ba - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T15:11:27.841388+05:30\",\n        \"type\": \"output\",\n        \"details\": \"[30] : wc - Running\"\n    }\n2025-11-30 15:11:27,841 - tester.5d5aed85-465f-4dbd-a5a3-2fef3f0645ba - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T15:11:27.841530+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<Unknown@osntesting:~> \"\n    }\n2025-11-30 15:11:28,144 - tester.5d5aed85-465f-4dbd-a5a3-2fef3f0645ba - INFO - Finished running testcase. Child info at exit:\n    <pexpect.pty_spawn.spawn object at 0x70b05454fe00>\n    command: /usr/bin/docker\n    args: [b'/usr/bin/docker', b'run', b'--name', b'tester_89f17b422eff436e8d826304035204b9', b'-i', b'-t', b'--rm', b'--init', b'-h', b'osntesting', b'-v', b'/tmp/tmpmhrycbv0:/app', b'-w', b'/app', b'shell_tester:latest', b'/app/shell.out']\n    buffer (last 100 chars): ''\n    before (last 100 chars): ''\n    after: '<Unknown@osntesting:~> '\n    match: <re.Match object; span=(0, 23), match='<Unknown@osntesting:~> '>\n    match_index: 0\n    exitstatus: 129\n    flag_eof: False\n    pid: 1072604\n    child_fd: -1\n    closed: True\n    timeout: 2.0\n    delimiter: <class 'pexpect.exceptions.EOF'>\n    logfile: <tester.FlexibleIO object at 0x70b054555e40>\n    logfile_read: None\n    logfile_send: None\n    maxread: 2000\n    ignorecase: False\n    searchwindowsize: None\n    delaybeforesend: 0.05\n    delayafterclose: 0.1\n    delayafterterminate: 0.1\n2025-11-30 15:11:28,145 - tester.5d5aed85-465f-4dbd-a5a3-2fef3f0645ba - INFO - Cleaned up temp_dir: /tmp/tmpmhrycbv0\n"
+}

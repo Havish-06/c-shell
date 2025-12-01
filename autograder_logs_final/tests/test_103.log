@@ -1,0 +1,121 @@
+{
+    "testcase": {
+        "section": "D.2",
+        "description": "Tests a sequential command followed by a background command, ensuring the first part waits and the second does not.",
+        "cmds": [
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "echo sequential part ; sleep 1 &",
+                "sequential_outputs": [
+                    {
+                        "text": "sequential part",
+                        "is_re": false,
+                        "negative_match": false
+                    }
+                ],
+                "nonsequential_outputs": [
+                    {
+                        "text": "\\\\[1\\\\] \\\\d+",
+                        "is_re": true,
+                        "negative_match": false
+                    }
+                ],
+                "ignore_output": false,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "sleep 0.9",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [],
+                "ignore_output": false,
+                "cwd_after": null
+            },
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "echo check cleanup",
+                "sequential_outputs": [
+                    {
+                        "text": "check cleanup",
+                        "is_re": false,
+                        "negative_match": false
+                    }
+                ],
+                "nonsequential_outputs": [
+                    {
+                        "text": "(sleep\\\\s1|sleep) with pid \\\\d+ exited normally",
+                        "is_re": true,
+                        "negative_match": false
+                    }
+                ],
+                "ignore_output": false,
+                "cwd_after": null
+            }
+        ],
+        "timeout": 3.0,
+        "strict_prompt": false,
+        "requires_test_folder": false
+    },
+    "events": [
+        {
+            "time": "2025-11-30T18:07:34.771906+05:30",
+            "type": "output",
+            "details": "<Unknown@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T18:07:34.772225+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='echo sequential part ; sleep 1 &', sequential_outputs=[Line(text='sequential part', is_re=False, negative_match=False)], nonsequential_outputs=[Line(text='\\\\\\\\[1\\\\\\\\] \\\\\\\\d+', is_re=True, negative_match=False)], ignore_output=False, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T18:07:34.825629+05:30",
+            "type": "output",
+            "details": "sequential part"
+        },
+        {
+            "time": "2025-11-30T18:07:34.826266+05:30",
+            "type": "output",
+            "details": "[1] 29"
+        },
+        {
+            "time": "2025-11-30T18:07:34.826388+05:30",
+            "type": "output",
+            "details": "<Unknown@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T18:07:34.826518+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='sleep 0.9', sequential_outputs=[], nonsequential_outputs=[], ignore_output=False, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T18:07:35.779814+05:30",
+            "type": "output",
+            "details": "<Unknown@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T18:07:35.780139+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='echo check cleanup', sequential_outputs=[Line(text='check cleanup', is_re=False, negative_match=False)], nonsequential_outputs=[Line(text='(sleep\\\\\\\\s1|sleep) with pid \\\\\\\\d+ exited normally', is_re=True, negative_match=False)], ignore_output=False, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T18:07:35.832961+05:30",
+            "type": "output",
+            "details": "check cleanup"
+        },
+        {
+            "time": "2025-11-30T18:07:35.833218+05:30",
+            "type": "output",
+            "details": "sleep 1 with pid 29 exited normally"
+        },
+        {
+            "time": "2025-11-30T18:07:35.833295+05:30",
+            "type": "output",
+            "details": "<Unknown@osntesting:~> "
+        }
+    ],
+    "raw_log": "##### START RAW OUTPUT #####\n<Unknown@osntesting:~> echo sequential part ; sleep 1 &\nsequential part\r\n[1] 29\r\n<Unknown@osntesting:~> sleep 0.9\n<Unknown@osntesting:~> echo check cleanup\ncheck cleanup\r\nsleep 1 with pid 29 exited normally\r\n<Unknown@osntesting:~> ",
+    "py_log": "2025-11-30 18:07:34,359 - tester.82baef64-94f8-4087-ad43-d37d68fb9488 - INFO - Spawned child:\n    <pexpect.pty_spawn.spawn object at 0x7c4d6153a840>\n    command: /usr/bin/docker\n    args: [b'/usr/bin/docker', b'run', b'--name', b'tester_536970ebd32540c6b21c5e52daed3165', b'-i', b'-t', b'--rm', b'--init', b'-h', b'osntesting', b'-v', b'/tmp/tmpe2u5kv5w:/app', b'-w', b'/app', b'shell_tester:latest', b'/app/shell.out']\n    buffer (last 100 chars): ''\n    before (last 100 chars): ''\n    after: None\n    match: None\n    match_index: None\n    exitstatus: None\n    flag_eof: False\n    pid: 918461\n    child_fd: 49\n    closed: False\n    timeout: 3.0\n    delimiter: <class 'pexpect.exceptions.EOF'>\n    logfile: <tester.FlexibleIO object at 0x7c4d611fae00>\n    logfile_read: None\n    logfile_send: None\n    maxread: 2000\n    ignorecase: False\n    searchwindowsize: None\n    delaybeforesend: 0.05\n    delayafterclose: 0.1\n    delayafterterminate: 0.1\n2025-11-30 18:07:34,772 - tester.82baef64-94f8-4087-ad43-d37d68fb9488 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T18:07:34.771906+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<Unknown@osntesting:~> \"\n    }\n2025-11-30 18:07:34,772 - tester.82baef64-94f8-4087-ad43-d37d68fb9488 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T18:07:34.772225+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='echo sequential part ; sleep 1 &', sequential_outputs=[Line(text='sequential part', is_re=False, negative_match=False)], nonsequential_outputs=[Line(text='\\\\\\\\\\\\\\\\[1\\\\\\\\\\\\\\\\] \\\\\\\\\\\\\\\\d+', is_re=True, negative_match=False)], ignore_output=False, cwd_after=None)\"\n    }\n2025-11-30 18:07:34,825 - tester.82baef64-94f8-4087-ad43-d37d68fb9488 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T18:07:34.825629+05:30\",\n        \"type\": \"output\",\n        \"details\": \"sequential part\"\n    }\n2025-11-30 18:07:34,826 - tester.82baef64-94f8-4087-ad43-d37d68fb9488 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T18:07:34.826266+05:30\",\n        \"type\": \"output\",\n        \"details\": \"[1] 29\"\n    }\n2025-11-30 18:07:34,826 - tester.82baef64-94f8-4087-ad43-d37d68fb9488 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T18:07:34.826388+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<Unknown@osntesting:~> \"\n    }\n2025-11-30 18:07:34,826 - tester.82baef64-94f8-4087-ad43-d37d68fb9488 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T18:07:34.826518+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='sleep 0.9', sequential_outputs=[], nonsequential_outputs=[], ignore_output=False, cwd_after=None)\"\n    }\n2025-11-30 18:07:35,779 - tester.82baef64-94f8-4087-ad43-d37d68fb9488 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T18:07:35.779814+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<Unknown@osntesting:~> \"\n    }\n2025-11-30 18:07:35,780 - tester.82baef64-94f8-4087-ad43-d37d68fb9488 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T18:07:35.780139+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='echo check cleanup', sequential_outputs=[Line(text='check cleanup', is_re=False, negative_match=False)], nonsequential_outputs=[Line(text='(sleep\\\\\\\\\\\\\\\\s1|sleep) with pid \\\\\\\\\\\\\\\\d+ exited normally', is_re=True, negative_match=False)], ignore_output=False, cwd_after=None)\"\n    }\n2025-11-30 18:07:35,833 - tester.82baef64-94f8-4087-ad43-d37d68fb9488 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T18:07:35.832961+05:30\",\n        \"type\": \"output\",\n        \"details\": \"check cleanup\"\n    }\n2025-11-30 18:07:35,833 - tester.82baef64-94f8-4087-ad43-d37d68fb9488 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T18:07:35.833218+05:30\",\n        \"type\": \"output\",\n        \"details\": \"sleep 1 with pid 29 exited normally\"\n    }\n2025-11-30 18:07:35,833 - tester.82baef64-94f8-4087-ad43-d37d68fb9488 - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T18:07:35.833295+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<Unknown@osntesting:~> \"\n    }\n2025-11-30 18:07:36,348 - tester.82baef64-94f8-4087-ad43-d37d68fb9488 - WARNING - Failed to remove container tester_536970ebd32540c6b21c5e52daed3165: 409 Client Error for http+docker://localhost/v1.51/containers/03dbfd3c57d44a73d0e255799ae4f3ffa360bd063d4ac1d97b5c5db221e4296d?v=False&link=False&force=True: Conflict (\"removal of container 03dbfd3c57d44a73d0e255799ae4f3ffa360bd063d4ac1d97b5c5db221e4296d is already in progress\")\n2025-11-30 18:07:36,349 - tester.82baef64-94f8-4087-ad43-d37d68fb9488 - INFO - Finished running testcase. Child info at exit:\n    <pexpect.pty_spawn.spawn object at 0x7c4d6153a840>\n    command: /usr/bin/docker\n    args: [b'/usr/bin/docker', b'run', b'--name', b'tester_536970ebd32540c6b21c5e52daed3165', b'-i', b'-t', b'--rm', b'--init', b'-h', b'osntesting', b'-v', b'/tmp/tmpe2u5kv5w:/app', b'-w', b'/app', b'shell_tester:latest', b'/app/shell.out']\n    buffer (last 100 chars): ''\n    before (last 100 chars): ''\n    after: '<Unknown@osntesting:~> '\n    match: <re.Match object; span=(0, 23), match='<Unknown@osntesting:~> '>\n    match_index: 0\n    exitstatus: None\n    flag_eof: False\n    pid: 918461\n    child_fd: -1\n    closed: True\n    timeout: 3.0\n    delimiter: <class 'pexpect.exceptions.EOF'>\n    logfile: <tester.FlexibleIO object at 0x7c4d611fae00>\n    logfile_read: None\n    logfile_send: None\n    maxread: 2000\n    ignorecase: False\n    searchwindowsize: None\n    delaybeforesend: 0.05\n    delayafterclose: 0.1\n    delayafterterminate: 0.1\n2025-11-30 18:07:36,350 - tester.82baef64-94f8-4087-ad43-d37d68fb9488 - INFO - Cleaned up temp_dir: /tmp/tmpe2u5kv5w\n"
+}

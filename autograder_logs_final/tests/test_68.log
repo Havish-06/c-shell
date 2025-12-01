@@ -1,0 +1,50 @@
+{
+    "testcase": {
+        "section": "C.1",
+        "description": "Tests the execution of a simple, valid command (ls). The shell should not output 'Command not found!'.",
+        "cmds": [
+            {
+                "expect_exit": false,
+                "skip_prompt_check": false,
+                "cmd": "ls",
+                "sequential_outputs": [],
+                "nonsequential_outputs": [
+                    {
+                        "text": "Command not found!",
+                        "is_re": false,
+                        "negative_match": true
+                    }
+                ],
+                "ignore_output": true,
+                "cwd_after": null
+            }
+        ],
+        "timeout": 2.0,
+        "strict_prompt": false,
+        "requires_test_folder": false
+    },
+    "events": [
+        {
+            "time": "2025-11-30T05:23:59.799169+05:30",
+            "type": "output",
+            "details": "<Unknown@osntesting:~> "
+        },
+        {
+            "time": "2025-11-30T05:23:59.799726+05:30",
+            "type": "input",
+            "details": "GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='ls', sequential_outputs=[], nonsequential_outputs=[Line(text='Command not found!', is_re=False, negative_match=True)], ignore_output=True, cwd_after=None)"
+        },
+        {
+            "time": "2025-11-30T05:23:59.854998+05:30",
+            "type": "output",
+            "details": "shell.out  test"
+        },
+        {
+            "time": "2025-11-30T05:23:59.855555+05:30",
+            "type": "output",
+            "details": "<Unknown@osntesting:~> "
+        }
+    ],
+    "raw_log": "##### START RAW OUTPUT #####\n<Unknown@osntesting:~> ls\nshell.out  test\r\n<Unknown@osntesting:~> ",
+    "py_log": "2025-11-30 05:23:59,027 - tester.557b628e-805b-4a44-ace1-d8dd62d6b6ac - INFO - Spawned child:\n    <pexpect.pty_spawn.spawn object at 0x7984fa78e240>\n    command: /usr/bin/docker\n    args: [b'/usr/bin/docker', b'run', b'--name', b'tester_249d74de517b4211a3ea14711614d67b', b'-i', b'-t', b'--rm', b'--init', b'-h', b'osntesting', b'-v', b'/tmp/tmp7eif7m4b:/app', b'-w', b'/app', b'shell_tester:latest', b'/app/shell.out']\n    buffer (last 100 chars): ''\n    before (last 100 chars): ''\n    after: None\n    match: None\n    match_index: None\n    exitstatus: None\n    flag_eof: False\n    pid: 2665566\n    child_fd: 207\n    closed: False\n    timeout: 2.0\n    delimiter: <class 'pexpect.exceptions.EOF'>\n    logfile: <tester.FlexibleIO object at 0x798518640700>\n    logfile_read: None\n    logfile_send: None\n    maxread: 2000\n    ignorecase: False\n    searchwindowsize: None\n    delaybeforesend: 0.05\n    delayafterclose: 0.1\n    delayafterterminate: 0.1\n2025-11-30 05:23:59,799 - tester.557b628e-805b-4a44-ace1-d8dd62d6b6ac - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:23:59.799169+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<Unknown@osntesting:~> \"\n    }\n2025-11-30 05:23:59,799 - tester.557b628e-805b-4a44-ace1-d8dd62d6b6ac - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:23:59.799726+05:30\",\n        \"type\": \"input\",\n        \"details\": \"GenericCmd(expect_exit=False, skip_prompt_check=False, cmd='ls', sequential_outputs=[], nonsequential_outputs=[Line(text='Command not found!', is_re=False, negative_match=True)], ignore_output=True, cwd_after=None)\"\n    }\n2025-11-30 05:23:59,855 - tester.557b628e-805b-4a44-ace1-d8dd62d6b6ac - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:23:59.854998+05:30\",\n        \"type\": \"output\",\n        \"details\": \"shell.out  test\"\n    }\n2025-11-30 05:23:59,855 - tester.557b628e-805b-4a44-ace1-d8dd62d6b6ac - DEBUG - Received event:\n    {\n        \"time\": \"2025-11-30T05:23:59.855555+05:30\",\n        \"type\": \"output\",\n        \"details\": \"<Unknown@osntesting:~> \"\n    }\n2025-11-30 05:24:00,374 - tester.557b628e-805b-4a44-ace1-d8dd62d6b6ac - WARNING - Failed to remove container tester_249d74de517b4211a3ea14711614d67b: 409 Client Error for http+docker://localhost/v1.51/containers/d8f3bb242a23aed66a5af0defad4a978007a1dd3650ee99f7921320aa5ef0323?v=False&link=False&force=True: Conflict (\"removal of container d8f3bb242a23aed66a5af0defad4a978007a1dd3650ee99f7921320aa5ef0323 is already in progress\")\n2025-11-30 05:24:00,375 - tester.557b628e-805b-4a44-ace1-d8dd62d6b6ac - INFO - Finished running testcase. Child info at exit:\n    <pexpect.pty_spawn.spawn object at 0x7984fa78e240>\n    command: /usr/bin/docker\n    args: [b'/usr/bin/docker', b'run', b'--name', b'tester_249d74de517b4211a3ea14711614d67b', b'-i', b'-t', b'--rm', b'--init', b'-h', b'osntesting', b'-v', b'/tmp/tmp7eif7m4b:/app', b'-w', b'/app', b'shell_tester:latest', b'/app/shell.out']\n    buffer (last 100 chars): ''\n    before (last 100 chars): ''\n    after: '<Unknown@osntesting:~> '\n    match: <re.Match object; span=(0, 23), match='<Unknown@osntesting:~> '>\n    match_index: 0\n    exitstatus: None\n    flag_eof: False\n    pid: 2665566\n    child_fd: -1\n    closed: True\n    timeout: 2.0\n    delimiter: <class 'pexpect.exceptions.EOF'>\n    logfile: <tester.FlexibleIO object at 0x798518640700>\n    logfile_read: None\n    logfile_send: None\n    maxread: 2000\n    ignorecase: False\n    searchwindowsize: None\n    delaybeforesend: 0.05\n    delayafterclose: 0.1\n    delayafterterminate: 0.1\n2025-11-30 05:24:00,375 - tester.557b628e-805b-4a44-ace1-d8dd62d6b6ac - INFO - Cleaned up temp_dir: /tmp/tmp7eif7m4b\n"
+}
